@@ -15,6 +15,11 @@ identical to 1.0.4. This release moves the supported Python range.
 - **Python 3.15 is supported and tested**, including the live Access driver
   tests, which now run on 3.15.
 
+### Changed
+
+- **CI tests run on Windows only.** Every supported Python version is now
+  tested as a real Windows install rather than driver-free on Linux.
+
 ### Removed
 
 - **Python 3.9 support moves to the 1.0.x line**, maintained on the
