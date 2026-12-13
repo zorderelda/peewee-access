@@ -13,8 +13,7 @@ Running the tests
 
 The suite is in two halves. Most of it exercises SQL generation, URL
 parsing, packaging invariants and the peewee patches, none of which need a
-database: those tests run on any platform, including the Linux runners CI
-uses. The rest talk to a real ``.accdb`` or ``.mdb`` file and are marked,
+database, so they run on any machine. The rest talk to a real ``.accdb`` or ``.mdb`` file and are marked,
 so they skip on a machine without the Microsoft Access Database Engine.
 
 ===========================  ===============================================

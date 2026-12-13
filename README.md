@@ -323,7 +323,7 @@ python -m pytest
 
 The suite is in two halves. Most of it covers SQL generation, URL parsing,
 packaging invariants and the peewee patches — none of which need a database,
-so they run anywhere, including the Linux runners CI uses. The rest talk to a
+so they run on any machine. The rest talk to a
 real `.accdb` or `.mdb` file and are marked `driver` (needs the ODBC driver)
 or `adox` (additionally needs ADOX over COM), so they skip on a machine
 without the Access Database Engine.
