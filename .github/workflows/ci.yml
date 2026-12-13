@@ -23,10 +23,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [py-3.9-version]
     tags: ['v*']
   pull_request:
-    branches: [main]
+    branches: [py-3.9-version]
   schedule:
     # Mondays, 06:00 UTC. Catches a new peewee/pyodbc/pywin32 release
     # breaking unchanged code.
@@ -42,9 +42,12 @@ concurrency:
 
 jobs:
   # The main gate: every supported interpreter, driver-free, on Linux.
+  #
+  # Pinned to ubuntu-24.04: GitHub publishes no Python 3.9 build for
+  # ubuntu-26.04, which is what ubuntu-latest now means.
   test:
     name: linux py${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -187,7 +190,7 @@ jobs:
         run: pytest -v --require-driver
 
   docs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
@@ -211,7 +214,7 @@ jobs:
         run: sphinx-build -b html -W docs docs/_build/html
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
