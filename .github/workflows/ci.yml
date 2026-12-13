@@ -1,25 +1,14 @@
 name: CI
 
-# peewee-access is a Windows-only package at runtime, but most of it can be
-# tested anywhere, and the split matters for both speed and cost.
+# peewee-access is a Windows-only package, so every test runs on Windows,
+# against a real install with genuine pyodbc and pywin32.
 #
-# Around 170 tests exercise SQL generation, the LIMIT-to-TOP rewrite, the
-# multi-row INSERT split, migrations, reflection metadata and URL parsing
-# without opening a file or loading a driver. Every module guards its pyodbc
-# import, so the package imports and those tests run with no driver present
-# at all -- which makes Linux the right place for the bulk of the matrix.
+# Most of the suite needs no database. The ~80 tests marked `driver` /
+# `adox` need the Access Database Engine, which GitHub's images do not
+# reliably ship; the `windows live driver` job installs it and requires
+# them to run.
 #
-# What Linux cannot prove is that a real install works: pywin32 has no
-# non-Windows distribution, so `pip install .` deliberately fails there. Two
-# Windows jobs cover that, at both ends of the supported range. They also
-# pick up the ~70 tests marked `driver` / `adox` if the runner happens to
-# have the Access Database Engine, which GitHub's images do not reliably
-# ship -- treat those as a bonus, not a guarantee. The "Report resolved
-# environment" steps make it visible either way.
-#
-# Billing note: on a private repository Windows minutes bill at 2x the Linux
-# rate, so only the jobs that genuinely need Windows run there. On a public
-# repository all of this is free and unlimited.
+# Only the docs and lint jobs run on Linux. They do not test the package.
 
 on:
   push:
@@ -41,50 +30,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The main gate: every supported interpreter, driver-free, on Linux.
-  test:
-    name: linux py${{ matrix.python-version }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-
-      # --no-deps skips pyodbc and pywin32, which have no Linux
-      # distribution. The package still installs, entry point and all; the
-      # driver-free tests do not need either module to be importable, and
-      # tests/test_packaging.py asserts that stays true.
-      - name: Install
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e . --no-deps
-          pip install peewee pytest flask pydantic
-
-      - name: Test
-        run: pytest -v
-
-  # A real Windows install, with genuine pyodbc and pywin32, at both ends of
-  # the supported range: the locked 3.9 floor and the newest interpreter
-  # resolving everything fresh.
+  # The main gate: every supported interpreter, as a real Windows install.
+  # Python 3.9 is covered by the CI on the py-3.9-version branch.
   windows:
-    name: windows py${{ matrix.python-version }} (${{ matrix.mode }})
+    name: windows py${{ matrix.python-version }}
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - python-version: '3.9'
-            mode: locked
-          - python-version: '3.14'
-            mode: newest
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -94,14 +48,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install (locked to constraints-py39.txt)
-        if: matrix.mode == 'locked'
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[test]" -c constraints-py39.txt
-
-      - name: Install (newest of everything, no constraints)
-        if: matrix.mode == 'newest'
+      - name: Install (newest of everything)
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade --upgrade-strategy eager -e ".[test]"
@@ -119,8 +66,8 @@ jobs:
 
   # The only job anywhere that exercises a real Access database.
   #
-  # Everything else is driver-free by necessity: the Linux matrix cannot
-  # load an ODBC driver at all, and GitHub's Windows image ships no Access
+  # Everything else is driver-free by necessity: GitHub's Windows image
+  # ships no Access
   # components -- no ACE, no ODBC driver, no OLE DB provider -- so the
   # `windows` jobs above skip the ~80 live tests. That left the driver
   # exercised only on a maintainer's machine, and a release validated by
@@ -148,7 +95,7 @@ jobs:
 
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
-          python-version: '3.12'
+          python-version: '3.15'
           cache: pip
 
       # /quiet is enough on a runner image, which has no click-to-run

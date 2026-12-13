@@ -279,38 +279,32 @@ files as well as `.accdb`, with Jet kept only as a fallback.
 ## Requirements
 
 * Windows
-* Python 3.9+
+* Python 3.10 to 3.15 (for Python 3.9, see below)
 * Microsoft Access Database Engine, bitness matching your interpreter
 * `.accdb` (ACE) and `.mdb` (JET) files are both supported
 
-### Locked-down environments
+### Python 3.9
 
-`pip install peewee-access` resolves to the newest release of everything,
-which is what the package is developed and tested against.
+Two lines of the package are maintained:
 
-Python 3.9 is the floor, and it costs you nothing: every runtime dependency
-— peewee, pyodbc, pywin32 — resolves to its newest release on 3.9, the same
-versions a 3.14 install gets. There is no "old" variant of the backend.
+| Your Python | Version | Branch |
+|---|---|---|
+| 3.10 and newer | 1.1.x | `main` |
+| 3.9 | 1.0.x | `py-3.9-version` |
 
-Where an environment needs installs to be *reproducible* rather than merely
-current, use the lockfile:
-
-```
-pip install peewee-access -c constraints-py39.txt
-```
-
-The only genuine divergence on 3.9 is development tooling: pytest 9 requires
-3.10+ and Sphinx 9 requires 3.12+, so a 3.9 box gets pytest 8.x and Sphinx
-7.x. To reproduce those older lines on a newer interpreter — to check a
-change before it reaches the constrained box — add the `work` extra:
+The same command works for both, because pip picks the newest release your
+interpreter supports:
 
 ```
-pip install -e ".[test,doc,work]"
+pip install peewee-access
 ```
 
-CI covers both ends on every run: 3.9 through 3.14, the 3.9 lockfile, and a
-job that re-resolves everything from PyPI with no cache so an upstream
-release that breaks the backend shows up here first.
+To stay on the 3.9 line explicitly, use `pip install "peewee-access<1.1"`.
+The `py-3.9-version` branch also carries `constraints-py39.txt`, a lockfile
+for reproducible installs on 3.9.
+
+CI runs every version from 3.10 to 3.15 on Windows, and the live Access
+driver tests on 3.15.
 
 ---
 
@@ -323,7 +317,7 @@ python -m pytest
 
 The suite is in two halves. Most of it covers SQL generation, URL parsing,
 packaging invariants and the peewee patches — none of which need a database,
-so they run anywhere, including the Linux runners CI uses. The rest talk to a
+so they run on any machine. The rest talk to a
 real `.accdb` or `.mdb` file and are marked `driver` (needs the ODBC driver)
 or `adox` (additionally needs ADOX over COM), so they skip on a machine
 without the Access Database Engine.

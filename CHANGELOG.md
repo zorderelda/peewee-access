@@ -5,6 +5,28 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-13
+
+**No functional change.** Apart from the version number, the package code is
+identical to 1.0.4. This release moves the supported Python range.
+
+### Added
+
+- **Python 3.15 is supported and tested**, including the live Access driver
+  tests, which now run on 3.15.
+
+### Changed
+
+- **CI tests run on Windows only.** Every supported Python version is now
+  tested as a real Windows install rather than driver-free on Linux.
+
+### Removed
+
+- **Python 3.9 support moves to the 1.0.x line**, maintained on the
+  `py-3.9-version` branch. `requires-python` is now `>=3.10`, so pip on a
+  3.9 interpreter keeps installing 1.0.4. `constraints-py39.txt` and the
+  `work` extra existed only for 3.9 and live on that branch.
+
 ## [1.0.4] — 2026-10-21
 
 ### Fixed
