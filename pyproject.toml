@@ -7,13 +7,10 @@ name = "peewee-access"
 description = "Microsoft Access (JET/ACE) backend for the peewee ORM"
 readme = "README.md"
 
-# 3.9 is the real floor, not 3.8. pyodbc 5.3 and pywin32 312 both require
-# >=3.9, so a 3.8 install silently resolved to older drivers while the
-# metadata claimed support -- the worst of both. On 3.9 every runtime
-# dependency resolves to its newest release, so the floor costs nothing:
-# a locked-down 3.9 environment and a current interpreter get the same
-# peewee, pyodbc and pywin32. See constraints-py39.txt.
-requires-python = ">=3.9"
+# Python 3.9 is served by the 1.0.x line, on the py-3.9-version branch.
+# pip reads this value, so a 3.9 interpreter is given the newest 1.0.x
+# release automatically rather than one it cannot run.
+requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "Jeff Walsh"}]
 keywords = ["peewee", "access", "accdb", "mdb", "jet", "ace", "odbc", "orm"]
@@ -43,12 +40,12 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Database",
     "Topic :: Database :: Front-Ends",
 ]
@@ -69,30 +66,6 @@ test = [
     "pydantic>=2.0",
 ]
 lint = ["ruff>=0.6"]
-
-# Reproduce a Python 3.9 environment's tooling on any interpreter.
-#
-# This deliberately caps nothing at runtime. On 3.9 pip already selects
-# the newest peewee, pyodbc and pywin32, so an environment pinned to 3.9
-# runs exactly the same backend as one on 3.14 -- there is nothing to hold
-# back and pretending otherwise would only stop 3.9 users getting fixes.
-#
-# What does differ is the development tooling: pytest 9 requires 3.10+ and
-# Sphinx 9 requires 3.12+, so a 3.9 box gets pytest 8.x and Sphinx 7.x.
-# Combining this extra with the others reproduces those older lines on a
-# newer interpreter, which is how you check locally that a change still
-# works on the constrained box:
-#
-#     pip install -e ".[test,doc,work]"
-#
-# For a fully reproducible install rather than just the right major
-# versions, use the lockfile instead:
-#
-#     pip install peewee-access -c constraints-py39.txt
-work = [
-    "pytest>=8.0,<9",
-    "sphinx>=7.4.7,<8",
-]
 
 # Documentation build only -- nothing here is imported by the package, so
 # "pip install peewee-access" must not drag it in. Build the HTML with:

@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14', '3.15']
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -72,19 +72,15 @@ jobs:
         run: pytest -v
 
   # A real Windows install, with genuine pyodbc and pywin32, at both ends of
-  # the supported range: the locked 3.9 floor and the newest interpreter
-  # resolving everything fresh.
+  # the supported range, each resolving everything fresh. Python 3.9 is
+  # covered by the CI on the py-3.9-version branch.
   windows:
-    name: windows py${{ matrix.python-version }} (${{ matrix.mode }})
+    name: windows py${{ matrix.python-version }}
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - python-version: '3.9'
-            mode: locked
-          - python-version: '3.14'
-            mode: newest
+        python-version: ['3.10', '3.15']
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -94,14 +90,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install (locked to constraints-py39.txt)
-        if: matrix.mode == 'locked'
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[test]" -c constraints-py39.txt
-
-      - name: Install (newest of everything, no constraints)
-        if: matrix.mode == 'newest'
+      - name: Install (newest of everything)
         run: |
           python -m pip install --upgrade pip
           pip install --upgrade --upgrade-strategy eager -e ".[test]"
@@ -148,7 +137,7 @@ jobs:
 
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
         with:
-          python-version: '3.12'
+          python-version: '3.15'
           cache: pip
 
       # /quiet is enough on a runner image, which has no click-to-run

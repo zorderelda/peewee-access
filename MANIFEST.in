@@ -8,9 +8,6 @@ include LICENSE
 include README.md
 include CHANGELOG.md
 
-# The Python 3.9 lockfile, so an sdist can reproduce a constrained install.
-include constraints-py39.txt
-
 recursive-include tests *.py
 include tests/README-tests.md
 
